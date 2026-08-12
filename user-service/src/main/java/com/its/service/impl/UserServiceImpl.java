@@ -1,0 +1,106 @@
+package com.its.service.impl;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.its.client.IssueFeign;
+import com.its.dto.IssueDTO;
+import com.its.dto.LoginRequestDTO;
+import com.its.dto.LoginResponseDTO;
+import com.its.dto.ProjectDTO;
+import com.its.dto.UserRequestDTO;
+import com.its.dto.UserResponseDTO;
+import com.its.entity.User;
+import com.its.exception.DuplicateUserException;
+import com.its.exception.InvalidCredentialsException;
+import com.its.exception.UserNotFoundException;
+import com.its.repository.UserRepository;
+import com.its.service.UserService;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+	private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final IssueFeign issueFeign;
+	private final RestTemplate restTemplate;
+
+	public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, IssueFeign issueFeign,
+			RestTemplate restTemplate) {
+		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.issueFeign = issueFeign;
+		this.restTemplate = restTemplate;
+	}
+
+	@Override
+	public UserResponseDTO createUser(UserRequestDTO request) {
+		if (userRepository.existsByEmail(request.getEmail())) {
+			throw new DuplicateUserException("User already exists with email: " + request.getEmail());
+		}
+		User user = new User();
+		user.setName(request.getName());
+		user.setEmail(request.getEmail());
+		user.setPassword(passwordEncoder.encode(request.getPassword()));
+		user.setProfile(request.getProfile());
+		user.setRole(request.getRole());
+
+		return toResponse(userRepository.save(user));
+	}
+
+	@Override
+	public List<UserResponseDTO> getAllUsers() {
+		return userRepository.findAll().stream().map(this::toResponse).collect(Collectors.toList());
+	}
+
+	@Override
+	public UserResponseDTO getUserById(Integer userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+		return toResponse(user);
+	}
+
+	@Override
+	public LoginResponseDTO login(LoginRequestDTO request) {
+		User user = userRepository.findByEmail(request.getEmail())
+				.orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+		if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+			throw new InvalidCredentialsException("Invalid email or password");
+		}
+		return new LoginResponseDTO("Login successful", user.getUserId(), user.getName(), user.getRole());
+	}
+
+	private UserResponseDTO toResponse(User user) {
+		return new UserResponseDTO(user.getUserId(), user.getName(), user.getEmail(), user.getProfile(),
+				user.getRole());
+	}
+
+	@Override
+	public List<IssueDTO> getIssuesByUserId(Integer userId) {
+		userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+		return issueFeign.getIssuesByAssignee(userId);
+	}
+
+	@Override
+	public List<IssueDTO> getIssuesByUsername(String username) {
+		User user = userRepository.findByName(username)
+				.orElseThrow(() -> new UserNotFoundException("User not found with name: " + username));
+		return issueFeign.getIssuesByAssignee(user.getUserId());
+	}
+
+	@Override
+	public List<ProjectDTO> getProjectsByUser(Integer userId) {
+		userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+		String url = "http://PROJECT-SERVICE/api/projects/owner/" + userId;
+		ProjectDTO[] projects = restTemplate.getForObject(url, ProjectDTO[].class);
+		return projects == null ? List.of() : Arrays.asList(projects);
+	}
+}
