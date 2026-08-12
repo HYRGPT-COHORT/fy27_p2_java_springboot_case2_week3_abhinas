@@ -57,8 +57,13 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	public void deleteProject(Integer projectId) {
-		Project project = findOrThrow(projectId);
-		projectRepository.delete(project);
+	    Project project = projectRepository.findById(projectId)
+	            .orElseThrow(() -> new ProjectNotFoundException(
+	                    "Project not found with id: " + projectId));
+
+	    issueFeign.deleteIssuesByProject(projectId);
+	    
+	    projectRepository.delete(project);
 	}
 
 	@Override
@@ -92,5 +97,4 @@ public class ProjectServiceImpl implements ProjectService {
 	    Integer projectId = projects.get(0).getId(); 
 	    return issueFeign.getIssuesByProject(projectId);
 	}
-
 }

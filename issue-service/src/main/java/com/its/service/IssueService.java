@@ -23,5 +23,7 @@ public interface IssueService {
 	public OwnerIssueResponseDTO getIssuesByOwner(Integer ownerId);
 
 	public AssigneeIssueResponseDTO getIssuesByAssignee(Integer assigneeId);
+	
+	public int deleteIssuesByProject(Integer projectId);
 
 }

@@ -81,6 +81,11 @@ public class IssueServiceImpl implements IssueService{
 	    return new AssigneeIssueResponseDTO(assignee, issues.size(), issues);
 	}
 	
+	@Override
+	public int deleteIssuesByProject(Integer projectId) {
+	    return issueRepository.deleteByProject(projectId);
+	}
+	
 	private ProjectDTO getProject(Integer projectId) {
 	    try {
 	        return projectFeign.getProjectById(projectId);

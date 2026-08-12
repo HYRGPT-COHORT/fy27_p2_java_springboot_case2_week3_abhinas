@@ -53,8 +53,8 @@ public class ProjectController {
 
 	@DeleteMapping("/{projectId}")
 	public ResponseEntity<Void> deleteProject(@PathVariable Integer projectId) {
-		projectService.deleteProject(projectId);
-		return ResponseEntity.noContent().build();
+	    projectService.deleteProject(projectId);
+	    return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/owner/{ownerId}")

@@ -26,7 +26,6 @@ public class Project {
 	@Column(name = "project_name", nullable = false)
 	private String projectName;
 
-	// References user.user_id by ID only (no cross-DB foreign key)
 	@Column(name = "project_owner", nullable = false)
 	private Integer projectOwner;
 
