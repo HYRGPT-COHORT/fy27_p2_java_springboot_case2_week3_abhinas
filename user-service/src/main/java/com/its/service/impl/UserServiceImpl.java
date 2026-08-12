@@ -22,6 +22,7 @@ import com.its.exception.UserNotFoundException;
 import com.its.repository.UserRepository;
 import com.its.service.UserService;
 
+/** Implements business operations for user management and service integration. */
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -38,6 +39,9 @@ public class UserServiceImpl implements UserService {
 		this.restTemplate = restTemplate;
 	}
 
+	/**
+	 * Creates a new user after checking email uniqueness and encoding the password.
+	 */
 	@Override
 	public UserResponseDTO createUser(UserRequestDTO request) {
 		if (userRepository.existsByEmail(request.getEmail())) {
@@ -53,11 +57,17 @@ public class UserServiceImpl implements UserService {
 		return toResponse(userRepository.save(user));
 	}
 
+	/**
+	 * Retrieves all users and converts them into response DTOs.
+	 */
 	@Override
 	public List<UserResponseDTO> getAllUsers() {
 		return userRepository.findAll().stream().map(this::toResponse).collect(Collectors.toList());
 	}
 
+	/**
+	 * Retrieves a user by identifier or throws an exception when unavailable.
+	 */
 	@Override
 	public UserResponseDTO getUserById(Integer userId) {
 		User user = userRepository.findById(userId)
@@ -65,6 +75,9 @@ public class UserServiceImpl implements UserService {
 		return toResponse(user);
 	}
 
+	/**
+	 * Authenticates a user using the supplied email and password.
+	 */
 	@Override
 	public LoginResponseDTO login(LoginRequestDTO request) {
 		User user = userRepository.findByEmail(request.getEmail())
@@ -76,11 +89,19 @@ public class UserServiceImpl implements UserService {
 		return new LoginResponseDTO("Login successful", user.getUserId(), user.getName(), user.getRole());
 	}
 
+	/**
+	 * Converts a User entity into a UserResponseDTO without exposing sensitive data.
+	 * @param user
+	 * @return
+	 */
 	private UserResponseDTO toResponse(User user) {
 		return new UserResponseDTO(user.getUserId(), user.getName(), user.getEmail(), user.getProfile(),
 				user.getRole());
 	}
 
+	/**
+	 * Retrieves issues assigned to a user after validating that the user exists.
+	 */
 	@Override
 	public List<IssueDTO> getIssuesByUserId(Integer userId) {
 		userRepository.findById(userId)
@@ -88,6 +109,9 @@ public class UserServiceImpl implements UserService {
 		return issueFeign.getIssuesByAssignee(userId);
 	}
 
+	/**
+	 * Retrieves issues using a username after resolving the user's identifier.
+	 */
 	@Override
 	public List<IssueDTO> getIssuesByUsername(String username) {
 		User user = userRepository.findByName(username)
@@ -95,11 +119,14 @@ public class UserServiceImpl implements UserService {
 		return issueFeign.getIssuesByAssignee(user.getUserId());
 	}
 
+	/**
+	 * Retrieves projects owned by a user from the project service.
+	 */
 	@Override
 	public List<ProjectDTO> getProjectsByUser(Integer userId) {
 		userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
-		String url = "http://PROJECT-SERVICE/api/projects/owner/" + userId;
+		String url = "http://project-service/api/projects/owner/" + userId;
 		ProjectDTO[] projects = restTemplate.getForObject(url, ProjectDTO[].class);
 		return projects == null ? List.of() : Arrays.asList(projects);
 	}

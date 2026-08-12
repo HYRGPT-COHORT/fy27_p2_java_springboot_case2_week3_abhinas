@@ -21,6 +21,7 @@ import com.its.service.UserService;
 
 import jakarta.validation.Valid;
 
+/** Exposes REST endpoints for user management and user-related resources. */
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -31,36 +32,70 @@ public class UserController {
         this.userService = userService;
     }
 
+    /**
+     * Creates a user and returns the created user with HTTP 201 status.
+     * @param request
+     * @return
+     */
     @PostMapping
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO request) {
         return new ResponseEntity<>(userService.createUser(request), HttpStatus.CREATED);
     }
 
+    /**
+     * Returns all registered users with HTTP 200 status.
+     * @return
+     */
     @GetMapping
     public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
+    /**
+     * Returns a user identified by its ID.
+     * @param userId
+     * @return
+     */
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Integer userId) {
         return ResponseEntity.ok(userService.getUserById(userId));
     }
 
+    /**
+     * Authenticates a user using the supplied login credentials.
+     * @param request
+     * @return
+     */
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO request) {
         return ResponseEntity.ok(userService.login(request));
     }
 
+    /**
+     * Returns issues assigned to the specified user ID.
+     * @param userId
+     * @return
+     */
     @GetMapping("/{userId}/issues")
     public ResponseEntity<List<IssueDTO>> getIssuesByUserId(@PathVariable Integer userId) {
         return ResponseEntity.ok(userService.getIssuesByUserId(userId));
     }
 
+    /**
+     * Returns issues assigned to the user with the specified username.
+     * @param username
+     * @return
+     */
     @GetMapping("/username/{username}/issues")
     public ResponseEntity<List<IssueDTO>> getIssuesByUsername(@PathVariable String username) {
         return ResponseEntity.ok(userService.getIssuesByUsername(username));
     }
     
+    /**
+     * Returns projects owned by the specified user.
+     * @param userId
+     * @return
+     */
     @GetMapping("/{userId}/projects")
     public ResponseEntity<List<ProjectDTO>> getProjectsByUser(@PathVariable Integer userId) {
         return ResponseEntity.ok(userService.getProjectsByUser(userId));

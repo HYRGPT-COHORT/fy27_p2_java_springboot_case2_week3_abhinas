@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Represents a user account persisted in the database. */
 @Entity
 @Data
 @NoArgsConstructor

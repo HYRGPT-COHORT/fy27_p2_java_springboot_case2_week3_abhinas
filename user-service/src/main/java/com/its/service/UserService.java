@@ -9,19 +9,27 @@ import com.its.dto.ProjectDTO;
 import com.its.dto.UserRequestDTO;
 import com.its.dto.UserResponseDTO;
 
+/** Defines business operations supported by the user service. */
 public interface UserService {
 
-	public UserResponseDTO createUser(UserRequestDTO request);
+	/** Creates a new user from the supplied request data. */
+    UserResponseDTO createUser(UserRequestDTO request);
 
-	public List<UserResponseDTO> getAllUsers();
+    /** Retrieves all users as response DTOs. */
+    List<UserResponseDTO> getAllUsers();
 
-	public UserResponseDTO getUserById(Integer userId);
+    /** Retrieves a user by its unique identifier. */
+    UserResponseDTO getUserById(Integer userId);
 
-	public LoginResponseDTO login(LoginRequestDTO request);
+    /** Authenticates a user and returns login details. */
+    LoginResponseDTO login(LoginRequestDTO request);
 
-	public List<IssueDTO> getIssuesByUserId(Integer userId);
+    /** Retrieves issues assigned to a user by user ID. */
+    List<IssueDTO> getIssuesByUserId(Integer userId);
 
-	public List<IssueDTO> getIssuesByUsername(String username);
+    /** Retrieves issues assigned to a user by username. */
+    List<IssueDTO> getIssuesByUsername(String username);
 
-	public List<ProjectDTO> getProjectsByUser(Integer userId);
+    /** Retrieves projects owned by the specified user. */
+    List<ProjectDTO> getProjectsByUser(Integer userId);
 }
