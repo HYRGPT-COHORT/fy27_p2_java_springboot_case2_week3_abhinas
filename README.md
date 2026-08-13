@@ -1,284 +1,144 @@
-# Issue Tracking System (ITS) — Spring Boot Microservices
+# Issue Tracking System (ITS)
 
-A microservices-based Issue Tracking System built with Spring Boot, Spring Cloud
-(Netflix Eureka + Spring Cloud Gateway + OpenFeign), and MySQL. Each service owns
-its own database, reflecting the microservices principles of **loose coupling**
-and **high cohesion** — no service reads another service's tables; they
-communicate over HTTP, resolved by service name through the Eureka registry.
+## 2. Candidate Information
 
----
+**Name:**
 
-## Architecture
+**Email:**
 
-```
-                              Eureka Service Registry (8761)
-   ┌───────────────────────────────────────────────────────────────────────┐
-   │                                                                         │
-   │   REST        ┌───────────┐                                             │
-   │  Client  ───► │    API    │ ──/api/users/**──►  User Service (8081) ─► User DB   │
-   │  (8080)       │  GATEWAY  │ ──/api/projects/**► Project Service (8082)─►Project DB│
-   │               │  (8080)   │ ──/api/issues/**──► Issue Service (8083) ─► Issue DB  │
-   │               └───────────┘                                             │
-   │                                                                         │
-   │   Inter-service calls (by service name, load-balanced via Eureka):      │
-   │     • User Service  ──Feign──►  Issue Service     (/users/{id}/issues)  │
-   │     • Project Service ─Feign──► Issue Service     (/projects/{id}/issues)│
-   │     • User Service  ──RestTemplate─► Project Service (/users/{id}/projects)│
-   │     • Issue Service ──Feign──► User & Project Svc (enriched filters)     │
-   └───────────────────────────────────────────────────────────────────────┘
-```
-
-A single client request enters at `localhost:8080`; the Gateway routes it by path
-through Eureka to the owning service; that service talks only to its own MySQL
-database and, when needed, reaches sibling services via **Feign** or a
-**load-balanced RestTemplate** — every hop resolved by service name.
+**Assessment Batch:**
 
 ---
 
-## Services
+## 3. Project Overview
 
-| Service | Port | Eureka name | Database | Responsibility |
-|---|---|---|---|---|
-| Eureka Server | 8761 | — | — | Service registry / discovery |
-| API Gateway | 8080 | `API-GATEWAY` | — | Single entry point, `lb://` routing |
-| User Service | 8081 | `USER-SERVICE` | `user_db` | Users, authentication (login) |
-| Project Service | 8082 | `PROJECT-SERVICE` | `project_db` | Projects |
-| Issue Service | 8083 | `ISSUE-SERVICE` | `issue_db` | Issues, filters, enrichment |
+This application is a microservices-based system for managing users, projects, and issues.
 
----
+### Key Features
 
-## Tech stack
+- User registration and login.
+- BCrypt password hashing.
+- Role management for project owners and assignees.
+- Project creation, retrieval, updating, and deletion.
+- Issue creation, retrieval, updating, and deletion.
+- Issue filtering by project, owner, assignee, username, and project name.
+- Service-to-service communication using OpenFeign.
+- Service discovery using Eureka.
+- API routing through an API Gateway.
+- Request validation and centralized exception handling.
+- Swagger/OpenAPI documentation.
+- Separate databases for users, projects, and issues.
 
-- **Java 17**, **Spring Boot 3.2.x**
-- **Spring Cloud 2023.0.x** — Eureka Client/Server, Spring Cloud Gateway (reactive), OpenFeign
-- **Spring Data JPA** + **MySQL 8**
-- **springdoc-openapi 2.5.0** (Swagger UI)
-- **Lombok**, **Bean Validation**
-- **Maven**
+### Main Services
 
----
-
-## Database structure
-
-Each service manages its own schema. There are **no cross-database foreign keys** —
-the columns below (`project_owner`, `assignee`, `created_by`, `project`) are logical
-links resolved at runtime by service calls.
-
-### `user_db.user`
-| Column | Type | Notes |
-|---|---|---|
-| `user_id` | INT (PK) | auto-increment |
-| `name` | VARCHAR(255) | |
-| `email` | VARCHAR(255) | unique |
-| `password` | VARCHAR(255) | BCrypt-hashed |
-| `role` | TINYINT | 1 = lead/admin, 2 = member |
-| `profile` | VARCHAR(255) | |
-
-### `project_db.project`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | INT (PK) | auto-increment |
-| `project_name` | VARCHAR(255) | |
-| `project_owner` | INT | → `user_db.user_id` (logical) |
-| `start_date` | DATE | |
-| `end_date` | DATE | |
-
-### `issue_db.issue`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | INT (PK) | auto-increment |
-| `summary` | VARCHAR(255) | |
-| `description` | VARCHAR(255) | |
-| `project` | INT | → `project_db.id` (logical) |
-| `assignee` | INT | → `user_db.user_id` (logical) |
-| `created_by` | INT | → `user_db.user_id` (logical) |
-| `priority` | ENUM | e.g. LOW / MEDIUM / HIGH |
-| `status` | ENUM | e.g. OPEN / IN_PROGRESS / DONE |
-| `type` | ENUM | e.g. BUG / STORY / TASK |
-| `sprint` | VARCHAR(255) | |
-| `story_point` | INT | |
-| `tags` | VARCHAR(255) | |
-| `created_on` | DATE | server-set |
-| `last_updated` | DATE | server-set |
+- **User Service:** Manages users, roles, authentication, and user-related data.
+- **Project Service:** Manages projects and project ownership.
+- **Issue Service:** Manages issues, assignments, priorities, statuses, and issue types.
+- **API Gateway:** Provides a single entry point and routes requests to the appropriate service.
+- **Eureka Server:** Provides service registration and discovery.
 
 ---
 
-## Prerequisites
+## 4. Technology Stack
 
-- JDK 17+
-- Maven 3.9+
-- MySQL 8 running on `localhost:3306`
+### Backend
 
-Create the three empty databases (tables are created by JPA `ddl-auto`):
-```sql
-CREATE DATABASE IF NOT EXISTS user_db;
-CREATE DATABASE IF NOT EXISTS project_db;
-CREATE DATABASE IF NOT EXISTS issue_db;
-```
+- Java 21
+- Spring Boot
+- Spring MVC
+- Spring Data JPA
+- Hibernate
+- Spring Cloud
 
----
+### Microservices
 
-## Configuration
+- Spring Cloud Gateway
+- Netflix Eureka
+- Spring Cloud OpenFeign
+- Load-balanced RestTemplate
 
-**Do not commit real DB credentials.** Each service's `application.properties`
-is committed with placeholders; provide real values via a git-ignored
-`application-local.properties` or environment variables.
+### Database
 
-Committed (`application.properties`):
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/user_db
-spring.datasource.username=${DB_USER:root}
-spring.datasource.password=${DB_PASS:}
-spring.jpa.hibernate.ddl-auto=update
-eureka.client.service-url.defaultZone=http://localhost:8761/eureka
-```
+- MySQL
+- JDBC
 
-Local override (`application-local.properties`, git-ignored):
-```properties
-DB_USER=root
-DB_PASS=your_real_password
-```
-Run with the profile: `-Dspring-boot.run.profiles=local`, or export
-`DB_USER` / `DB_PASS` as environment variables.
+### Security and Documentation
 
----
+- BCrypt password encoder
+- Jakarta Bean Validation
+- Springdoc OpenAPI
+- Swagger UI
 
-## Running the system
+### Build Tools
 
-**Start order matters** — Eureka first, Gateway last, so services register before
-the Gateway needs to discover them.
-
-```bash
-# 1. Eureka registry
-cd eureka-server   && mvn spring-boot:run
-
-# 2. Business services (new terminal each)
-cd issue-service   && mvn spring-boot:run
-cd project-service && mvn spring-boot:run
-cd user-service    && mvn spring-boot:run
-
-# 3. Gateway (last)
-cd api-gateway     && mvn spring-boot:run
-```
-
-Then open the Eureka dashboard at **http://localhost:8761** and confirm **five**
-applications are `UP`: API-GATEWAY, USER-SERVICE, PROJECT-SERVICE, ISSUE-SERVICE.
-Give registrations ~30 seconds to propagate before testing through the Gateway.
+- Apache Maven
+- Lombok
+- JUnit
+- Spring Boot Test
 
 ---
 
-## API documentation (Swagger UI)
+## 5. Setup Instructions
 
-Swagger is served per service (on the direct ports, not through the Gateway):
+### Prerequisites
 
-| Service | Swagger UI |
-|---|---|
-| User | http://localhost:8081/swagger-ui.html |
-| Project | http://localhost:8082/swagger-ui.html |
-| Issue | http://localhost:8083/swagger-ui.html |
+Install the following:
 
----
+- Java Development Kit 21
+- Apache Maven
+- MySQL Server
+- Git
+- An IDE such as IntelliJ IDEA, Eclipse, or Spring Tool Suite
 
-## Key endpoints (all reachable via the Gateway on `:8080`)
+### Installation Steps
 
-### User Service — `/api/users`
-| Method | Path | Status | Description |
-|---|---|---|---|
-| POST | `/api/users` | 201 | Create user (password BCrypt-hashed) |
-| GET | `/api/users` | 200 | List all users |
-| GET | `/api/users/{userId}` | 200/404 | Get user by ID |
-| POST | `/api/users/login` | 200/401 | Authenticate |
-| GET | `/api/users/{userId}/issues` | 200 | *(Feign → Issue)* issues assigned to user |
-| GET | `/api/users/username/{username}/issues` | 200 | *(Feign → Issue)* by username |
-| GET | `/api/users/{userId}/projects` | 200 | *(RestTemplate → Project)* user's projects |
+1. Clone the repository.
+2. Create the required MySQL databases:
+   - `user_db`
+   - `project_db`
+   - `issue_db`
+3. Configure database URLs, usernames, and passwords in each service.
+4. Start the Eureka Server.
+5. Start the API Gateway.
+6. Start the User Service.
+7. Start the Project Service.
+8. Start the Issue Service.
+9. Verify that all services are registered in Eureka.
+10. Test the APIs through the API Gateway, Swagger UI, or Postman.
 
-### Project Service — `/api/projects`
-| Method | Path | Status | Description |
-|---|---|---|---|
-| POST | `/api/projects` | 201 | Create project |
-| GET | `/api/projects` | 200 | List all |
-| GET | `/api/projects/{projectId}` | 200/404 | Get by ID |
-| PUT | `/api/projects/{projectId}` | 200/404 | Update |
-| DELETE | `/api/projects/{projectId}` | 204 | Delete |
-| GET | `/api/projects/owner/{ownerId}` | 200 | Projects by owner |
-| GET | `/api/projects/{projectId}/issues` | 200 | *(Feign → Issue)* project's issues |
-| GET | `/api/projects/projectName/{name}/issues` | 200 | *(Feign → Issue)* by name |
+### Suggested Testing Sequence
 
-### Issue Service — `/api/issues`
-| Method | Path | Status | Description |
-|---|---|---|---|
-| POST | `/api/issues` | 201 | Create issue |
-| GET | `/api/issues` | 200 | List all |
-| GET | `/api/issues/{id}` | 200/404 | Get by ID |
-| PUT | `/api/issues/{id}` | 200/404 | Update |
-| GET | `/api/issues/project/{projectId}` | 200 | *(Feign → Project)* issues + project detail |
-| GET | `/api/issues/owner/{ownerId}` | 200 | *(Feign → User)* issues + owner detail |
-| GET | `/api/issues/assignee/{assigneeId}` | 200 | *(Feign → User)* issues + assignee detail |
-
-**Global status codes:** 400 on validation failure, 404 on not-found, 409 on
-duplicate email, 401 on bad login — all handled centrally by each service's
-`@RestControllerAdvice`.
+1. Register a user.
+2. Log in with the registered credentials.
+3. Create a project.
+4. Create an issue for the project.
+5. Assign the issue to a user.
+6. Retrieve issues by project or assignee.
+7. Update the issue.
+8. Delete the project and verify that its issues are removed.
 
 ---
 
-## Quick smoke test (through the Gateway)
+## 6. Assumptions
 
-```bash
-# Create a user
-curl -X POST http://localhost:8080/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"alice","email":"alice@its.com","password":"Password@123","role":1,"profile":"Lead"}'
-
-# Login
-curl -X POST http://localhost:8080/api/users/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"alice@its.com","password":"Password@123"}'
-
-# Create a project owned by user 1
-curl -X POST http://localhost:8080/api/projects \
-  -H "Content-Type: application/json" \
-  -d '{"projectName":"Apollo","projectOwner":1,"startDate":"2026-01-05","endDate":"2026-06-30"}'
-
-# Create an issue in project 1, assigned to user 1
-curl -X POST http://localhost:8080/api/issues \
-  -H "Content-Type: application/json" \
-  -d '{"summary":"Login 500","description":"NPE on blank email","project":1,"assignee":1,"createdBy":1,"priority":"HIGH","status":"OPEN","type":"BUG","sprint":"Sprint 1","storyPoint":5,"tags":"auth"}'
-
-# Enriched inter-service call
-curl http://localhost:8080/api/issues/project/1
-```
+- Eureka Server and MySQL are available before the services start.
+- Each microservice owns its own database.
+- The API Gateway is the main entry point for clients.
+- Service names are registered consistently with Eureka.
+- Passwords are stored as BCrypt hashes.
+- Project, user, assignee, and creator references are stored as IDs.
+- JWT-based authentication is not currently implemented.
+- Database schema updates are handled automatically during development.
 
 ---
 
-## Project structure
+## 7. Known Limitations
 
-```
-its-project/
-├── eureka-server/        # Netflix Eureka registry (8761)
-├── api-gateway/          # Spring Cloud Gateway, lb:// routes (8080)
-├── user-service/         # Users + auth, user_db (8081)
-├── project-service/      # Projects, project_db (8082)
-├── issue-service/        # Issues + enrichment, issue_db (8083)
-├── .gitignore
-└── README.md
-```
-
----
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `503` through Gateway | Target not registered yet / name mismatch in `lb://`. Check Eureka dashboard. |
-| Gateway won't start (`web-application-type` conflict) | `spring-boot-starter-web` was added to the reactive Gateway — remove it. |
-| Login always `401` | Password was seeded as plaintext via SQL. Create users via `POST /api/users` so BCrypt hashes it. |
-| `Data truncated for column 'priority'` | Enum value doesn't match your enum constants. Use exact names. |
-| Blank Swagger page / 500 on `/v3/api-docs` | springdoc↔Spring Boot version mismatch. Use springdoc 2.5.0 with Boot 3.2.x. |
-| Duplicate-key on API POST after SQL seeding | Auto-increment didn't advance. `ALTER TABLE ... AUTO_INCREMENT = 100;` |
-
----
-
-## Notes
-
-- Code generated for learning and experimentation purposes.
-- Each service is independently deployable and owns its schema — no shared database.
+- Username lookup is not reliable because usernames are not unique. The current `findByName` implementation expects a single matching user and may fail when duplicates exist.
+- Project-name lookup is ambiguous because project names are not unique. The current implementation uses the first matching project and may return issues for the wrong project.
+- ID-based lookup should be preferred for users and projects, or the APIs should return results for all matching names.
+- JWT authorization, password reset, email notifications, pagination, and sorting are not implemented.
+- Project deletion and issue deletion are separate operations and are not part of one distributed transaction.
+- Cross-service failures may result in incomplete responses or generic server errors.
+- Database credentials should be moved to environment variables or a secrets manager before production deployment.
+- `spring.jpa.hibernate.ddl-auto=update` is intended for development and should be replaced with controlled database migrations in production.
