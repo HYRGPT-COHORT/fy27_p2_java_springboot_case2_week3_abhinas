@@ -118,3 +118,11 @@ desktop.ini
 *.bak
 *.swp
 *~
+
+# Maven wrapper (regenerate with `mvn -N wrapper:wrapper`)
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+
+# Git attributes
+**/.gitattributes
