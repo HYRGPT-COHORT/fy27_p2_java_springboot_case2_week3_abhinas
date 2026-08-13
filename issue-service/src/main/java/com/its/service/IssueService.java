@@ -8,22 +8,31 @@ import com.its.dto.IssueResponseDTO;
 import com.its.dto.OwnerIssueResponseDTO;
 import com.its.dto.ProjectIssueResponseDTO;
 
+/** Defines business operations for creating, retrieving, updating, and deleting issues. */
 public interface IssueService {
 
-	public IssueResponseDTO createIssue(IssueRequestDTO request);
+	/** Creates and persists a new issue from the supplied request. */
+    IssueResponseDTO createIssue(IssueRequestDTO request);
 
-	public List<IssueResponseDTO> getAllIssues();
+    /** Retrieves all issues as response DTOs. */
+    List<IssueResponseDTO> getAllIssues();
 
-	public IssueResponseDTO getIssueById(Integer id);
+    /** Retrieves an issue by ID. */
+    IssueResponseDTO getIssueById(Integer id);
 
-	public IssueResponseDTO updateIssue(Integer id, IssueRequestDTO request);
+    /** Updates an existing issue with the supplied request data. */
+    IssueResponseDTO updateIssue(Integer id, IssueRequestDTO request);
 
-	public ProjectIssueResponseDTO getIssuesByProject(Integer projectId);
+    /** Retrieves issues belonging to a project with project information. */
+    ProjectIssueResponseDTO getIssuesByProject(Integer projectId);
 
-	public OwnerIssueResponseDTO getIssuesByOwner(Integer ownerId);
+    /** Retrieves issues created by an owner with owner information. */
+    OwnerIssueResponseDTO getIssuesByOwner(Integer ownerId);
 
-	public AssigneeIssueResponseDTO getIssuesByAssignee(Integer assigneeId);
-	
-	public int deleteIssuesByProject(Integer projectId);
+    /** Retrieves issues assigned to a user with assignee information. */
+    AssigneeIssueResponseDTO getIssuesByAssignee(Integer assigneeId);
+
+    /** Deletes all issues associated with a project and returns the deletion count. */
+    int deleteIssuesByProject(Integer projectId);
 
 }

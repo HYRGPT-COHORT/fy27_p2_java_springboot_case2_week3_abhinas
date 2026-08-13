@@ -12,15 +12,18 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
+/** Provides centralized REST exception handling for the Issue Service. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	/** Converts an issue-not-found exception into a standardized 404 response. */
 	@ExceptionHandler(IssueNotFoundException.class)
 	public ResponseEntity<Map<String, Object>> handleNotFound(IssueNotFoundException ex, WebRequest request) {
 
 		return buildErrorResponse(ex, request, HttpStatus.NOT_FOUND, "Resource Not Found");
 	}
 
+	/** Converts validation failures into a 400 response containing field-level errors. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex,
 			WebRequest request) {
@@ -42,12 +45,14 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
 	}
 
+	/** Converts unexpected exceptions into a standardized 500 response. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex, WebRequest request) {
 
 		return buildErrorResponse(ex, request, HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error");
 	}
 
+	/** Builds a standardized error response containing status and request details. */
 	private ResponseEntity<Map<String, Object>> buildErrorResponse(Exception ex, WebRequest request, HttpStatus status,
 			String error) {
 

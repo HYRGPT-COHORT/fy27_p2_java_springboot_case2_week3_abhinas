@@ -20,6 +20,7 @@ import com.its.exception.IssueNotFoundException;
 import com.its.repository.IssueRepository;
 import com.its.service.IssueService;
 
+/** Implements issue-management operations and coordinates persistence with related microservices. */
 @Service
 public class IssueServiceImpl implements IssueService{
 
@@ -33,6 +34,7 @@ public class IssueServiceImpl implements IssueService{
 		this.userFeign = userFeign;
 	}
 
+	/** Creates and persists a new issue from the supplied request. */
 	@Override
 	public IssueResponseDTO createIssue(IssueRequestDTO request) {
 		Issue issue = new Issue();
@@ -42,16 +44,19 @@ public class IssueServiceImpl implements IssueService{
 		return toResponse(issueRepository.save(issue));
 	}
 
+	/** Retrieves all issues and converts them into response DTOs. */
 	@Override
 	public List<IssueResponseDTO> getAllIssues() {
 		return issueRepository.findAll().stream().map(this::toResponse).collect(Collectors.toList());
 	}
 
+	/** Retrieves an issue by ID or throws an exception when it does not exist. */
 	@Override
 	public IssueResponseDTO getIssueById(Integer id) {
 		return toResponse(findOrThrow(id));
 	}
 
+	/** Updates an existing issue and refreshes its last-updated date. */
 	@Override
 	public IssueResponseDTO updateIssue(Integer id, IssueRequestDTO request) {
 		Issue issue = findOrThrow(id);
@@ -60,6 +65,7 @@ public class IssueServiceImpl implements IssueService{
 		return toResponse(issueRepository.save(issue));
 	}
 
+	/** Retrieves project issues together with project details and the issue count. */
 	@Override
 	public ProjectIssueResponseDTO getIssuesByProject(Integer projectId) {
 	    List<IssueResponseDTO> issues = mapList(issueRepository.findByProject(projectId));
@@ -67,6 +73,7 @@ public class IssueServiceImpl implements IssueService{
 	    return new ProjectIssueResponseDTO(project, issues.size(), issues);
 	}
 
+	/** Retrieves issues created by an owner together with owner details and the issue count. */
 	@Override
 	public OwnerIssueResponseDTO getIssuesByOwner(Integer ownerId) {
 	    List<IssueResponseDTO> issues = mapList(issueRepository.findByCreatedBy(ownerId));
@@ -74,6 +81,7 @@ public class IssueServiceImpl implements IssueService{
 	    return new OwnerIssueResponseDTO(owner, issues.size(), issues);
 	}
 
+	/** Retrieves issues assigned to a user together with assignee details and the issue count. */
 	@Override
 	public AssigneeIssueResponseDTO getIssuesByAssignee(Integer assigneeId) {
 	    List<IssueResponseDTO> issues = mapList(issueRepository.findByAssignee(assigneeId));
@@ -81,11 +89,13 @@ public class IssueServiceImpl implements IssueService{
 	    return new AssigneeIssueResponseDTO(assignee, issues.size(), issues);
 	}
 	
+	/** Deletes all issues associated with a project and returns the number deleted. */
 	@Override
 	public int deleteIssuesByProject(Integer projectId) {
 	    return issueRepository.deleteByProject(projectId);
 	}
 	
+	/** Retrieves project details through the project service and returns null if the call fails. */
 	private ProjectDTO getProject(Integer projectId) {
 	    try {
 	        return projectFeign.getProjectById(projectId);
@@ -94,6 +104,7 @@ public class IssueServiceImpl implements IssueService{
 	    }
 	}
 
+	/** Retrieves user details through the user service and returns null if the call fails. */
 	private UserDTO getUser(Integer userId) {
 	    try {
 	        return userFeign.getUserById(userId);
@@ -102,11 +113,13 @@ public class IssueServiceImpl implements IssueService{
 	    }
 	}
 	
+	/** Finds an issue by ID or throws IssueNotFoundException when absent. */
 	private Issue findOrThrow(Integer id) {
 		return issueRepository.findById(id)
 				.orElseThrow(() -> new IssueNotFoundException("Issue not found with id: " + id));
 	}
 
+	/** Copies request values into the specified issue entity. */
 	private void applyRequest(Issue issue, IssueRequestDTO r) {
 		issue.setSummary(r.getSummary());
 		issue.setDescription(r.getDescription());
@@ -121,10 +134,12 @@ public class IssueServiceImpl implements IssueService{
 		issue.setTags(r.getTags());
 	}
 
+	/** Converts a list of issue entities into response DTOs. */
 	private List<IssueResponseDTO> mapList(List<Issue> issues) {
 		return issues.stream().map(this::toResponse).collect(Collectors.toList());
 	}
 
+	/** Converts an issue entity into an IssueResponseDTO. */
 	private IssueResponseDTO toResponse(Issue i) {
 		return new IssueResponseDTO(i.getId(), i.getSummary(), i.getDescription(), i.getProject(), i.getAssignee(),
 				i.getCreatedBy(), i.getPriority(), i.getStatus(), i.getType(), i.getCreatedOn(), i.getLastUpdated(),

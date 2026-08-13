@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Represents an issue persisted in the issue-service database. */
 @Entity
 @Table(name = "issue")
 @Data

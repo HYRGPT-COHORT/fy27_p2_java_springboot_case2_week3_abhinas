@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.its.entity.Issue;
 
+/** Provides database access and custom query operations for Issue entities. */
 public interface IssueRepository extends JpaRepository<Issue, Integer> {
 
 	List<Issue> findByProject(Integer projectId);
