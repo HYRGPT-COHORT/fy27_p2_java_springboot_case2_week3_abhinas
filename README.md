@@ -1,12 +1,17 @@
 # Issue Tracking System (ITS)
 
+## 1. Project Title
+Issue Tracking System (ITS)
+
+---
+
 ## 2. Candidate Information
 
-**Name:**
+**Name:** Abhinand S
 
-**Email:**
+**Email:** abhinas@deloitte.com
 
-**Assessment Batch:**
+**Assessment Batch:** Deloitte Engineering Bootcamp Week 3
 
 ---
 
