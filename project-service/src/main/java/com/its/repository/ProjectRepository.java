@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.its.entity.Project;
 
+/** Provides database access operations for Project entities. */
 public interface ProjectRepository extends JpaRepository<Project, Integer>{
 	
     List<Project> findByProjectOwner(Integer ownerId);

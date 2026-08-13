@@ -3,24 +3,34 @@ package com.its.service;
 import java.util.List;
 
 import com.its.dto.IssueDTO;
+import com.its.dto.ProjectIssueResponseDTO;
 import com.its.dto.ProjectRequestDTO;
 import com.its.dto.ProjectResponseDTO;
 
+/** Defines business operations for managing projects and their associated issues. */
 public interface ProjectService {
 
-	public ProjectResponseDTO createProject(ProjectRequestDTO request);
+	/** Creates a new project using the supplied request data. */
+    ProjectResponseDTO createProject(ProjectRequestDTO request);
 
-    public List<ProjectResponseDTO> getAllProjects();
+    /** Retrieves all available projects. */
+    List<ProjectResponseDTO> getAllProjects();
 
-    public ProjectResponseDTO getProjectById(Integer projectId);
+    /** Retrieves a project using its unique identifier. */
+    ProjectResponseDTO getProjectById(Integer projectId);
 
-    public ProjectResponseDTO updateProject(Integer projectId, ProjectRequestDTO request);
+    /** Updates an existing project using the supplied request data. */
+    ProjectResponseDTO updateProject(Integer projectId, ProjectRequestDTO request);
 
-    public void deleteProject(Integer projectId);
+    /** Deletes a project using its unique identifier. */
+    void deleteProject(Integer projectId);
 
-    public List<ProjectResponseDTO> getProjectsByOwner(Integer ownerId);
-    
-    public List<IssueDTO> getIssuesByProjectId(Integer projectId);
-    
-    public List<IssueDTO> getIssuesByProjectName(String projectName);
+    /** Retrieves all projects owned by the specified user. */
+    List<ProjectResponseDTO> getProjectsByOwner(Integer ownerId);
+
+    /** Retrieves all issues associated with the specified project ID. */
+    ProjectIssueResponseDTO getIssuesByProjectId(Integer projectId);
+
+    /** Retrieves all issues associated with the specified project name. */
+    ProjectIssueResponseDTO getIssuesByProjectName(String projectName);
 }

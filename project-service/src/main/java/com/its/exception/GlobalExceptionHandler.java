@@ -13,15 +13,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+/** Provides centralized exception handling for REST controller errors. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	/** Handles exceptions raised when a project cannot be found. */
 	@ExceptionHandler(ProjectNotFoundException.class)
 	public ResponseEntity<Map<String, Object>> handleNotFound(ProjectNotFoundException ex, WebRequest request) {
 
 		return buildErrorResponse(ex, request, HttpStatus.NOT_FOUND, "Project Not Found");
 	}
 
+	/** Handles validation errors raised for invalid request data. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex,
 			WebRequest request) {
@@ -43,18 +46,21 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
 	}
 
+	/** Handles requests for resources that cannot be found. */
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<Map<String, Object>> handleResourceNotFound(NoResourceFoundException ex, WebRequest request) {
 
 		return buildErrorResponse(ex, request, HttpStatus.NOT_FOUND, "Resource Not Found");
 	}
 
+	/** Handles unexpected exceptions that are not specifically mapped. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex, WebRequest request) {
 
 		return buildErrorResponse(ex, request, HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error");
 	}
 
+	/** Builds a standardized error response containing error and request details. */
 	private ResponseEntity<Map<String, Object>> buildErrorResponse(Exception ex, WebRequest request, HttpStatus status,
 			String error) {
 

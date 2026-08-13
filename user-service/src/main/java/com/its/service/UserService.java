@@ -2,6 +2,7 @@ package com.its.service;
 
 import java.util.List;
 
+import com.its.dto.AssigneeIssueResponseDTO;
 import com.its.dto.IssueDTO;
 import com.its.dto.LoginRequestDTO;
 import com.its.dto.LoginResponseDTO;
@@ -25,10 +26,10 @@ public interface UserService {
     LoginResponseDTO login(LoginRequestDTO request);
 
     /** Retrieves issues assigned to a user by user ID. */
-    List<IssueDTO> getIssuesByUserId(Integer userId);
+    AssigneeIssueResponseDTO getIssuesByUserId(Integer userId);
 
     /** Retrieves issues assigned to a user by username. */
-    List<IssueDTO> getIssuesByUsername(String username);
+    AssigneeIssueResponseDTO getIssuesByUsername(String username);
 
     /** Retrieves projects owned by the specified user. */
     List<ProjectDTO> getProjectsByUser(Integer userId);

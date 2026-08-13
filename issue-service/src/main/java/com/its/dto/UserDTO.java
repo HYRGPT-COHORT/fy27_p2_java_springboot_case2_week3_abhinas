@@ -8,6 +8,6 @@ public class UserDTO {
 	private Integer userId;
     private String name;
     private String email;
-    private Integer role;
+    private String role;
     private String profile;
 }

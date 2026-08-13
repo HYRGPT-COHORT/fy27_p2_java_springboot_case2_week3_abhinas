@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.its.client.IssueFeign;
+import com.its.dto.AssigneeIssueResponseDTO;
 import com.its.dto.IssueDTO;
 import com.its.dto.LoginRequestDTO;
 import com.its.dto.LoginResponseDTO;
@@ -22,7 +23,9 @@ import com.its.exception.UserNotFoundException;
 import com.its.repository.UserRepository;
 import com.its.service.UserService;
 
-/** Implements business operations for user management and service integration. */
+/**
+ * Implements business operations for user management and service integration.
+ */
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -90,7 +93,9 @@ public class UserServiceImpl implements UserService {
 	}
 
 	/**
-	 * Converts a User entity into a UserResponseDTO without exposing sensitive data.
+	 * Converts a User entity into a UserResponseDTO without exposing sensitive
+	 * data.
+	 * 
 	 * @param user
 	 * @return
 	 */
@@ -103,20 +108,24 @@ public class UserServiceImpl implements UserService {
 	 * Retrieves issues assigned to a user after validating that the user exists.
 	 */
 	@Override
-	public List<IssueDTO> getIssuesByUserId(Integer userId) {
-		userRepository.findById(userId)
+	public AssigneeIssueResponseDTO getIssuesByUserId(Integer userId) {
+		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
-		return issueFeign.getIssuesByAssignee(userId);
+		AssigneeIssueResponseDTO response = issueFeign.getIssuesByAssignee(userId);
+		response.setAssignee(new UserResponseDTO(user.getUserId(),user.getName(),user.getEmail(),user.getProfile(),user.getRole()));
+	    return response;
 	}
 
 	/**
 	 * Retrieves issues using a username after resolving the user's identifier.
 	 */
 	@Override
-	public List<IssueDTO> getIssuesByUsername(String username) {
+	public AssigneeIssueResponseDTO getIssuesByUsername(String username) {
 		User user = userRepository.findByName(username)
 				.orElseThrow(() -> new UserNotFoundException("User not found with name: " + username));
-		return issueFeign.getIssuesByAssignee(user.getUserId());
+		AssigneeIssueResponseDTO response = issueFeign.getIssuesByAssignee(user.getUserId());
+		response.setAssignee(new UserResponseDTO(user.getUserId(),user.getName(),user.getEmail(),user.getProfile(),user.getRole()));
+		return response;
 	}
 
 	/**

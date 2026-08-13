@@ -12,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Represents a project entity persisted in the project database table. */
 @Entity
 @Table(name = "project")
 @Data
